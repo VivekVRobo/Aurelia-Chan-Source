@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   package-and-stabilization:
     runs-on: ubuntu-latest
