@@ -130,6 +130,7 @@ def test_cognitive_cycle_evidence_contract_and_api_response_are_stable(tmp_path:
     assert set(environment) == {
         "package_name",
         "package_version",
+        "git_sha",
         "python_version",
         "python_implementation",
         "os",
@@ -140,6 +141,7 @@ def test_cognitive_cycle_evidence_contract_and_api_response_are_stable(tmp_path:
         "database_strategy",
     }
     assert environment["package_version"] != "unknown"
+    assert environment["git_sha"]
     assert environment["local_model_mode"] == "forced_deterministic_fallback"
 
     trace = report["representative_trace"]

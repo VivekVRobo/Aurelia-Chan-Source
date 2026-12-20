@@ -3,9 +3,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import sqlite3
 import statistics
+import subprocess
 import sys
 import tempfile
 import time
@@ -54,6 +56,21 @@ VOLATILE_API_KEYS = frozenset(
 )
 
 
+def _git_revision() -> str:
+    configured = os.environ.get("GITHUB_SHA")
+    if configured:
+        return configured
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
 def _runtime_metadata() -> dict[str, str]:
     """Describe the environment without mixing host-specific values into trace equality."""
     try:
@@ -64,6 +81,7 @@ def _runtime_metadata() -> dict[str, str]:
     return {
         "package_name": "aurelia-cognitive-os",
         "package_version": package_version,
+        "git_sha": _git_revision(),
         "python_version": platform.python_version(),
         "python_implementation": platform.python_implementation(),
         "os": platform.system(),
